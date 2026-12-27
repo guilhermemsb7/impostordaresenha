@@ -226,9 +226,98 @@
       .start-dock-caption { margin-bottom:3px; }
       .start-dock .btn { min-height:42px; }
     }
+    /* v3.3 — Cadastro de jogadores em duas colunas, como na Roleta do Caos. */
+    #setup .player-fields {
+      grid-template-columns:repeat(2,minmax(0,1fr));
+      gap:9px;
+    }
+    #setup .player-field { position:relative; display:block; min-width:0; }
+    #setup .player-name { width:100%;height:45px; padding:0 13px; }
+    #setup .remove-player {
+      position:absolute;right:5px;top:50%;transform:translateY(-50%);
+      display:grid;place-items:center;width:29px;height:29px;
+      border:0;border-radius:8px;background:#33283b;
+      color:#e4bed1;font-size:20px;line-height:1;
+    }
+    #setup .remove-player:hover:not(:disabled) { background:#573045; }
+    #setup .remove-player:disabled { display:none; }
+    #setup .player-field:has(.remove-player:not(:disabled)) .player-name { padding-right:39px; }
+    @media(max-width:360px) {
+      #setup .player-fields { gap:7px; }
+      #setup .player-name { padding-left:10px;padding-right:10px; }
+      #setup .player-field:has(.remove-player:not(:disabled)) .player-name { padding-right:35px; }
+    }
     /* Durante edição de nomes, não cobrir o teclado virtual com o botão fixo. */
     body:has(#setup.active input:focus) .start-dock,
     body:has(#setup.active textarea:focus) .start-dock { display:none; }
+
+    /* v3.4: cadastro com o visual da referência, campos 2×2 e edição direta. */
+    #setup .players-setup-card {
+      background:linear-gradient(145deg,rgba(21,14,29,.97),rgba(16,11,23,.97));
+      border:1px solid rgba(91,72,108,.38);
+      box-shadow:0 12px 36px rgba(8,5,15,.12);
+      border-radius:22px;
+      margin:18px 0 18px;
+      padding:17px 16px 19px;
+    }
+    #setup .players-heading { gap:12px; margin-bottom:16px; }
+    #setup .players-heading h2 {
+      display:flex;align-items:center;gap:9px;
+      font-size:16px;font-weight:800;letter-spacing:-.02em;color:#f8f4fa;
+    }
+    #setup .players-icon {display:inline-flex;align-items:center;justify-content:center;color:#fc718e;flex:none}
+    #setup .count-pill {
+      font-size:14px;line-height:1;letter-spacing:.01em;
+      border-radius:99px;border:1px solid rgba(246,104,152,.53);
+      padding:9px 13px;min-height:34px;
+      background:rgba(45,20,40,.46);color:#f5e9f1;
+      display:inline-flex;align-items:center;gap:1px;
+    }
+    #setup .count-pill strong {font-weight:900;color:#ff6094}
+    #setup .count-sep {color:#e5d9e6;font-weight:700}
+    #setup .player-fields {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+    #setup .player-field {min-width:0}
+    #setup .player-name {
+      display:block;width:100%;height:46px;min-width:0;
+      background:#100d18;border:1px solid #574a60;
+      border-radius:12px;padding:0 14px;
+      box-shadow:inset 0 1px 1px rgba(255,255,255,.015);
+      color:#f9f5fa;font-size:15px;font-weight:700;
+      transition:border-color .15s,box-shadow .15s;
+    }
+    #setup .player-name::placeholder {color:#8e8797;font-weight:650;opacity:1}
+    #setup .player-name:focus {border-color:#fd739c;box-shadow:0 0 0 3px rgba(253,115,156,.12);outline:0}
+    #setup .add-player {
+      display:block;width:100%;margin-top:13px;
+      min-height:45px;border:1.5px dashed #fb7194;
+      border-radius:12px;background:rgba(235,70,117,.025);
+      color:#fc799d;font-size:15px;font-weight:850;
+    }
+    #setup .add-player:hover:not(:disabled),#setup .add-player:focus-visible {background:rgba(235,70,117,.11)}
+    #setup .remove-player:not(:disabled) {background:#2d1f34;color:#f7b7ce;border:1px solid #53354e}
+    @media(max-width:360px) {
+      #setup .players-setup-card {padding:15px 12px 16px}
+      #setup .player-fields {gap:8px}
+      #setup .player-name {font-size:14px;padding-left:11px;padding-right:11px}
+      #setup .players-heading h2 {font-size:15px}
+      #setup .count-pill {font-size:12px;padding:8px 10px}
+    }
+
+    /* v3.5: o fundo superior termina em #0d0b14.
+       Continuar essa cor por toda a página impede a faixa de
+       transição quando a arte do cabeçalho acaba. */
+    .app:has(#setup.active)::after {
+      content:"";
+      position:absolute;
+      z-index:-2;
+      top:0;
+      bottom:0;
+      left:50%;
+      transform:translateX(-50%);
+      width:100vw;
+      background:#0d0b14;
+      pointer-events:none;
+    }
   </style>
 </head>
 <body>
@@ -243,16 +332,16 @@
    <section id="setup" class="screen active" aria-labelledby="setupTitle">
      <div class="eyebrow">O jogo da mentira mais cara da noite</div>
      <h1 class="headline" id="setupTitle">Tem um <em>impostor</em> entre vocês.</h1>
-     <p class="lead">Todos sabem a palavra secreta, menos um. Dê pistas, desconfie e vote.</p>
+     <p class="lead">Todos recebem uma única palavra secreta, menos o impostor. Dê pistas, desconfie e vote.</p>
      
       <section class="players-setup-card" aria-labelledby="playersHeading">
         <div class="players-heading">
-          <h2 id="playersHeading">👥 Quem vai jogar?</h2>
-          <span class="count-pill" id="playerCount" aria-live="polite">4 / 12</span>
+          <h2 id="playersHeading"><span class="players-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="currentColor" width="22" height="22"><path d="M8.3 12.4a4.5 4.5 0 1 0 0-9 4.5 4.5 0 0 0 0 9ZM2 19.8V18c0-2.5 2.6-4.3 6.3-4.3s6.3 1.8 6.3 4.3v1.8c0 .5-.4.9-.9.9H2.9a.9.9 0 0 1-.9-.9ZM17.2 12.3a4 4 0 1 0-1-7.9 6.5 6.5 0 0 1 0 7.8c.3.1.6.1 1 .1Zm-.6 1.4c3.4.1 5.4 1.9 5.4 4.2v1.9c0 .5-.4.9-.9.9h-4.6c.1-.3.1-.6.1-.9v-1.9c0-1.7-.7-3.1-1.8-4.2l1.8 0Z"/></svg></span><span>Quem vai jogar?</span></h2>
+          <span class="count-pill" id="playerCount" aria-live="polite"><strong id="playerCountCurrent">4</strong><span class="count-sep"> / 12</span></span>
         </div>
         <div class="player-fields" id="playerFields"></div>
         <button class="add-player" id="addPlayerBtn" type="button">＋ Adicionar jogador</button>
-        <p class="players-support">4 a 12 jogadores. Nomes vazios recebem o nome padrão.</p>
+
       </section>
 
      <div class="section-label mode-title" id="modeHeading">Nível da resenha <span class="mini">Escolha o clima</span></div>
@@ -278,7 +367,7 @@
      </div>
    </section>
    <section id="role" class="screen" aria-labelledby="roleName"><div class="eyebrow" role="heading" aria-level="2">Distribuição secreta</div><div class="center"><div class="role-top">Passe o celular para</div><h2 class="huge-name" id="roleName"></h2><div class="progress"><span id="roleProgress"></span></div><p id="roleProgressText" class="step-text"></p></div><div id="secretCard" class="secret-card masked"><div class="role-symbol" id="roleSymbol">🔒</div><div class="overline" id="roleOverline">Só você pode ver</div><div class="role-title" id="roleTitle">Sua identidade está protegida.</div><div class="role-sub" id="roleDescription">Confirme que é sua vez e revele o cartão. Não deixe ninguém espiar.</div></div><button class="btn" id="roleButton" type="button">REVELAR MINHA CARTA</button><p class="tiny-footer">Esconda a carta antes de passar o celular.</p></section>
-   <section id="debate" class="screen" aria-labelledby="debateTitle"><div class="eyebrow">Rodada em andamento</div><h2 class="headline" id="debateTitle">Hora de <em>desconfiar.</em></h2><p class="lead">Um por vez, cada jogador dá uma pista curta sobre a palavra. Não vale dizer a palavra, nem uma parte dela.</p><div id="specialCard" class="special-card hidden" aria-live="polite"><div class="special-label">🃏 Carta da rodada</div><h3 id="specialTitle"></h3><p id="specialDescription"></p></div><div class="clock-card center"><div class="eyebrow" style="justify-content:center">Tempo de debate</div><div class="clock" id="clock">02:30</div><p class="muted" style="font-size:12px;margin:9px 0 0" id="clockMessage">Observe as reações. A mentira está nos detalhes.</p></div><div class="card center"><div style="font-size:12px;color:var(--muted);margin-bottom:11px">Ordem de fala sugerida</div><div class="clue-order" id="clueOrder"></div><div class="countdown-banner hidden" id="quickInfo"></div></div><div class="action-grid"><button class="btn btn-secondary" id="pauseBtn" type="button">⏸ Pausar</button><button class="btn" id="voteStartBtn" type="button">IR PARA VOTAÇÃO →</button></div><p class="tiny-footer">Vocês podem votar antes ou depois de o tempo acabar.</p></section>
+   <section id="debate" class="screen" aria-labelledby="debateTitle"><div class="eyebrow">Rodada em andamento</div><h2 class="headline" id="debateTitle">Hora de <em>desconfiar.</em></h2><p class="lead">Um por vez, cada jogador dá uma pista sobre a palavra sorteada. Não vale dizer a própria palavra nem uma parte dela.</p><div id="specialCard" class="special-card hidden" aria-live="polite"><div class="special-label">🃏 Carta da rodada</div><h3 id="specialTitle"></h3><p id="specialDescription"></p></div><div class="clock-card center"><div class="eyebrow" style="justify-content:center">Tempo de debate</div><div class="clock" id="clock">02:30</div><p class="muted" style="font-size:12px;margin:9px 0 0" id="clockMessage">Observe as reações. A mentira está nos detalhes.</p></div><div class="card center"><div style="font-size:12px;color:var(--muted);margin-bottom:11px">Ordem de fala sugerida</div><div class="clue-order" id="clueOrder"></div><div class="countdown-banner hidden" id="quickInfo"></div></div><div class="action-grid"><button class="btn btn-secondary" id="pauseBtn" type="button">⏸ Pausar</button><button class="btn" id="voteStartBtn" type="button">IR PARA VOTAÇÃO →</button></div><p class="tiny-footer">Vocês podem votar antes ou depois de o tempo acabar.</p></section>
    <section id="vote" class="screen" aria-labelledby="voterName"><div class="eyebrow">Votação secreta</div><p class="muted" style="font-size:13px;margin:24px 0 3px">Agora quem vota é</p><h2 class="huge-name" id="voterName"></h2><p class="lead">Quem você acha que recebeu o papel de impostor? Seu voto só aparece na revelação.</p><div class="progress"><span id="voteProgress"></span></div><p class="step-text" id="voteProgressText"></p><p class="vote-note hidden" id="voteSpecialNote"></p><div id="voteList" class="vote-list"></div><button class="btn" id="voteBtn" type="button" disabled>CONFIRMAR VOTO →</button><p class="tiny-footer">Não mostre sua escolha para os outros.</p></section>
 
      <section id="lastChance" class="screen" aria-labelledby="chanceTitle">
@@ -307,44 +396,29 @@
     misto: { name:'Misto', help:'Mistura desafios criativos, flertes e histórias de festa, sempre com opção de passar.' },
     semfiltro: { name:'Sem Filtro', help:'Assuntos mais ousados e revelações engraçadas. Nada de contato físico, bebida ou exposição obrigatórios.' }
   };
-  // Mais de 300 palavras; o histórico evita repetir palavras nas rodadas seguintes.
+  // 488 palavras secretas individuais: nenhuma expressão ou frase.
   const BANK = {
-    festa: [
-      'Karaokê','Churrasco','After','DJ','Festa surpresa','Pista de dança','Convite','Aniversário','Ressaca','Copo vermelho','Caixa de som','Dancinha','Anfitrião','Pulseira de evento','Fantasia','Festa na piscina','Brinde','Balada','Convidado surpresa','Playlist','Festa de faculdade','Barzinho','Sextou','Mesa de sinuca',
-      'Convidado atrasado','Microfone','Glitter','Estroboscópio','Pista lotada','Amigo sumido','Fila do banheiro','Selfie em grupo','Copos coloridos','Salgadinho','Decoração','Lista de convidados','Piscina de bolinhas','Caixa térmica','Chinelo perdido','Balde de gelo','Som estourado','Festa temática','Convite VIP','Dança improvisada','Bolo surpresa','Festa na cobertura','Mesa de petiscos','Música nostálgica','Segurança da festa','Chuva na festa','Mestre de cerimônias','Última música','Porta-retrato da turma','Madrugada','Festa de despedida','Som no carro','Cadeira musical','Confete','Brincadeira de grupo'
-    ],
-    cotidiano: [
-      'Elevador','Ônibus','Supermercado','Cabeleireiro','Dentista','Controle remoto','Carregador','Fila','Aeroporto','Café da manhã','Academia','Reunião','Cartão de crédito','Senha do Wi-Fi','Chuveiro','Guarda-chuva','Aplicativo de transporte','Grupo de família','Cadeira de praia','Feriado','Mala','Porteiro','Condomínio','Ar-condicionado',
-      'Acordar atrasado','Alarme','Entrega atrasada','Controle da TV','Fila do banco','Mensagem visualizada','Chave perdida','Mercado lotado','Escada rolante','Selfie ruim','Reunião online','Fone sem bateria','Pix errado','Trânsito','Delivery','Café derramado','Vizinho barulhento','Compra por impulso','Chinelo','Óculos perdido','Mala extraviada','Guarda de trânsito','Foto de documento','Apresentação da escola','Consulta médica','Feriadão','Reforma da casa','Corrida no parque','Clube do livro','Fila do cinema','Telefone tocando','Carona','Filtro de foto','Ar-condicionado gelado','Tomada vazia'
-    ],
-    comida: [
-      'Pizza','Sushi','Hambúrguer','Açaí','Feijoada','Pipoca','Pastel','Refrigerante','Cerveja','Caipirinha','Batata frita','Café','Churrasquinho','Sorvete','Pão de queijo','Tapioca','Chocolate','Espetinho','Água de coco','Suco de laranja','Lasanha','Taco','Milk-shake','Rodízio',
-      'Brigadeiro','Bolo de cenoura','Molho de pimenta','Panqueca','Pastel de feira','Temaki','Cupcake','Suco verde','Coxinha','Batata recheada','Macarronada','Picolé','Chá gelado','Misto quente','Pudim','Pizza doce','Tábua de frios','Quentão','Hambúrguer artesanal','Queijo coalho','Mandioca frita','Torta de limão','Cupuaçu','Tacacá','Pamonha','Farofa','Cuscuz','Cachorro-quente','Canudinho','Salada de frutas','Chiclete','Bala de hortelã','Frappé','Caneca','Canudo de metal','Guardanapo'
-    ],
-    pop: [
-      'Super-herói','Reality show','Videogame','TikTok','Oscar','Netflix','Filme de terror','Memes','Fofoca de famoso','Podcast','Cantor sertanejo','Festival','Série policial','Influenciador','Marvel','Anime','Futebol','Harry Potter','Spotify','Show ao vivo','YouTube','Stand-up','K-pop','Cinema',
-      'Plot twist','Viral da internet','Clipe musical','Maratona de série','Filme de ação','Personagem vilão','Batalha de rap','Nostalgia dos anos 2000','Cosplay','Controle de videogame','Playlist triste','Fanfic','Premiação','Figurino','Comédia romântica','Reality de namoro','Refrão chiclete','Gamer','Stream ao vivo','Abertura de novela','Novela das nove','Spoiler','Trilha sonora','Dublagem','Banda de rock','Coreografia','Live de famoso','Rivalidade esportiva','Final de temporada','Papel de parede','Influencer fitness','Cameo','Easter egg','Final inesperado','Dança viral'
-    ],
-    picante: [
-      'Crush','Primeiro beijo','Date','Paquera','Match','Flerte','Cantada','Química','Mensagem de madrugada','Ciúmes','Ex','Coração partido','Amor de verão','Beijo roubado','Encontro às cegas','Casal','Borboletas no estômago','Conversa no direct','Pedido de namoro','Amor à primeira vista','Término','Aliança','Contatinho','Mensagem não respondida',
-      'Amizade colorida','Match inesperado','Ghosting','Flertar na fila','Foto no espelho','Olhar discreto','Primeiro encontro','Coração acelerado','Elogio inesperado','Encontro desastroso','Mensagem apagada','Visualizado e ignorado','Cantada ruim','Amor platônico','Beijo de cinema','Aquele áudio','Ex na mesma festa','Tensão romântica','Pedido de desculpas','Ciúme bobo','Convite misterioso','Mensagem romântica','Date no cinema','Música de casal','Flerte no trabalho','Clima no elevador','Namoro à distância','Saudade do crush','Apelido de casal','Resposta demorada','Declaração pública','Conversa no privado','Olhar cruzado'
-    ]
+    festa: ["Karaokê", "Churrasco", "After", "DJ", "Convite", "Aniversário", "Ressaca", "Dancinha", "Anfitrião", "Fantasia", "Brinde", "Balada", "Playlist", "Barzinho", "Sextou", "Microfone", "Glitter", "Estroboscópio", "Salgadinho", "Decoração", "Madrugada", "Confete", "Pulseira", "Piscina", "Copo", "Gelo", "Som", "Festa", "Boate", "Dança", "Música", "Palco", "Entrada", "Garçom", "Pista", "Luzes", "Neon", "Balão", "Serpentina", "Chopp", "Tinta", "Amigos", "Risada", "Alegria", "Noitada", "Trote", "Batucada", "Champanhe", "Camarote", "Sombrinha", "Fotografia", "Ingresso", "Segurança", "Animação", "Convidado", "Comemoração", "Formatura", "Casamento", "Despedida", "Foguete", "Bateria", "Purpurina", "Folião", "Carnaval", "Bloquinho", "Folia", "Espetáculo", "Serenata", "Coreto", "Resenha", "Aplauso", "Improviso", "Valsa", "Rave", "Openbar"],
+    cotidiano: ["Elevador", "Ônibus", "Supermercado", "Cabeleireiro", "Dentista", "Carregador", "Fila", "Aeroporto", "Academia", "Reunião", "Chuveiro", "Feriado", "Mala", "Porteiro", "Condomínio", "Alarme", "Trânsito", "Delivery", "Chinelo", "Feriadão", "Carona", "Escada", "Consulta", "Carteira", "Teclado", "Janela", "Espelho", "Portão", "Sofá", "Geladeira", "Fogão", "Prateleira", "Mochila", "Mercado", "Farmácia", "Hospital", "Escola", "Faculdade", "Relógio", "Caderno", "Caneta", "Lápis", "Borracha", "Chave", "Cabide", "Travesseiro", "Cobertor", "Tomada", "Vassoura", "Balde", "Sabão", "Esponja", "Escova", "Batom", "Meia", "Sapato", "Lençol", "Tapete", "Telefone", "Notebook", "Computador", "Celular", "Internet", "Fatura", "Boleto", "Dinheiro", "Conta", "Salário", "Banco", "Cartão", "Senha", "Aplicativo", "Banheiro", "Cozinha", "Lavanderia", "Jardim", "Garagem", "Escritório", "Trabalho", "Viagem", "Padaria", "Biblioteca"],
+    comida: ["Pizza", "Sushi", "Hambúrguer", "Açaí", "Feijoada", "Pipoca", "Pastel", "Refrigerante", "Cerveja", "Caipirinha", "Café", "Churrasquinho", "Sorvete", "Tapioca", "Chocolate", "Espetinho", "Lasanha", "Taco", "Milkshake", "Rodízio", "Brigadeiro", "Panqueca", "Temaki", "Cupcake", "Coxinha", "Macarronada", "Picolé", "Pudim", "Quentão", "Cupuaçu", "Tacacá", "Pamonha", "Farofa", "Cuscuz", "Chiclete", "Frappé", "Caneca", "Guardanapo", "Guaraná", "Paçoca", "Azeitona", "Acarajé", "Cachaça", "Batata", "Queijo", "Presunto", "Salame", "Banana", "Manga", "Goiaba", "Abacaxi", "Melancia", "Morango", "Caju", "Limão", "Maçã", "Uva", "Pêssego", "Maracujá", "Biscoito", "Gelatina", "Paella", "Risoto", "Empada", "Quindim", "Bombom", "Pirulito", "Amendoim", "Cereal", "Iogurte", "Drink", "Vodca", "Saquê", "Vinho", "Whisky", "Gim", "Tequila", "Rum", "Espumante", "Água", "Torrada", "Cebola", "Alho", "Pimenta", "Mel", "Doce", "Salgado", "Adoçante"],
+    pop: ["Videogame", "TikTok", "Oscar", "Netflix", "Memes", "Podcast", "Festival", "Influenciador", "Marvel", "Anime", "Futebol", "Spotify", "YouTube", "Cinema", "Cosplay", "Fanfic", "Premiação", "Figurino", "Gamer", "Spoiler", "Dublagem", "Coreografia", "Novela", "Herói", "Vilão", "Zumbi", "Dragão", "Vampiro", "Streaming", "Rap", "Rock", "Sertanejo", "Funk", "Samba", "Kpop", "Avatar", "Barbie", "Batman", "Superman", "Coringa", "Pokémon", "Pikachu", "Naruto", "Goku", "Sonic", "Mario", "Minecraft", "Roblox", "Fortnite", "Twitch", "Disney", "Pixar", "Shrek", "Minions", "Influencer", "Viral", "Tiktoker", "Famoso", "Paparazzi", "Celebridade", "Show", "Televisão", "Câmera", "Reality", "Trailer", "Clipe", "Filme", "Série", "Comédia", "Drama", "Romance", "Documentário", "Cartaz", "Estreia", "Trilha", "Personagem", "Superpoder", "Fã", "Autógrafo", "Cosplayer", "Emote", "Emoji", "Quadrinhos", "Mangá"],
+    picante: ["Crush", "Date", "Paquera", "Match", "Flerte", "Cantada", "Química", "Ciúmes", "Ex", "Término", "Aliança", "Contatinho", "Ghosting", "Saudade", "Beijo", "Namoro", "Amor", "Sedução", "Desejo", "Encanto", "Carinho", "Casal", "Abraço", "Olhar", "Coração", "Segredo", "Confissão", "Encontro", "Atração", "Intimidade", "Charme", "Perfume", "Paixão", "Sorriso", "Flertar", "Namorar", "Desilusão", "Rejeição", "Declaração", "Sogra", "Namorado", "Namorada", "Amante", "Traição", "Ciumento", "Xaveco", "Cupido", "Amizade", "Solteiro", "Compromisso", "Cumplicidade", "Afeto", "Tímido", "Carência", "Ficante", "Pretendente", "Promessa", "Simpatia", "Conversa", "Emoção", "Paquerador", "Timidez", "Afinidade", "Interesse", "Conquista", "Bilhete", "Elogio", "Buquê", "Apaixonado", "Fofura", "Encantamento", "Suspiro"],
   };
   const EXTRA_WORDS = {
     misto: {
-      festa:['Depois do after','Dança coladinha','Segredo da festa','Confissão no karaokê','Saída escondida','Copo esquecido','Mensagem do crush','Conversa na varanda','Mico da noite','Última carona'],
-      cotidiano:['Print acidental','Áudio errado','Mentira branca','Mensagem para o grupo errado','Desculpa esfarrapada','Fofoca de corredor'],
-      comida:['Pedido compartilhado','Drink sem álcool','Brinde desastroso','Jantar a dois','Sobremesa dividida','Café no primeiro date'],
-      pop:['Fofoca de reality','Cena de beijo','Namoro de celebridade','Triângulo amoroso','Treta de famoso','Confissão no podcast'],
-      picante:['Mensagem às três da manhã','Convite para sair','Print de conversa','Clima de romance','Pessoa misteriosa','Flerte pelo olhar','Date improvisado','Ciúmes de story','Crush da academia','Mentira no date','Contatinho antigo','Amor de festa']
+      festa: ["Bagunça", "Confusão", "VIP", "Agito", "Arrepio", "Farra", "Baladeiro"],
+      cotidiano: ["Vergonha", "Perrengue", "Fofoca", "Gafe", "Mico", "Desculpa", "Notificação", "Print", "Indireta"],
+      comida: ["Degustação", "Aperitivo", "Petisco", "Caipiroska", "Mixologia", "Coquetel", "Sobremesa", "Gorjeta", "Marmita"],
+      pop: ["Shippar", "Hype", "Treta", "Cancelamento", "Fandom", "Fanbase", "Trending", "Memeiro"],
+      picante: ["Borboletas", "Enrolação", "Tinder", "Conexão", "Chamego", "Dengo", "Aconchego", "Romântico", "Paquerar", "Encantado", "Namorico", "Fofinho"],
     },
     semfiltro: {
-      festa:['Ficar com ex na festa','Desaparecer no after','Amigo que entrega segredo','Cantada na pista','Beijo inesperado','Passar vergonha no bar','Áudio comprometedor','Flerte coletivo','Ex na balada'],
-      cotidiano:['Histórico de pesquisa','Mensagem apagada','Desculpa para sumir','Conversa no modo anônimo','Fofoca sigilosa','Segredo mal guardado'],
-      comida:['Jantar que deu errado','Drink de coragem','Pedido para impressionar','Beijo com gosto de café','Brinde romântico','Date no rodízio'],
-      pop:['Casal polêmico','Reality de pegação','Cena constrangedora','Fofoca vazada','Famoso que você beijaria','Relação secreta'],
-      picante:['Beijo escondido','Paquera proibida','Quase namoro','Encontro secreto','Ex que reapareceu','Amigo que virou crush','Clima de tensão','Mensagem indecente','Convite de madrugada','Primeira noite juntos','Apaixonar por amizade','Flerte sem vergonha','Segredo de casal','Confissão atrevida','Atração inesperada']
-    }
+      festa: ["Bafão", "Excesso", "Escândalo", "Bafo", "Curtição", "Descontrole", "Escapadinha"],
+      cotidiano: ["Sumiço", "Mentira", "Segredinho", "Constrangimento", "Fuxico", "Desconversa", "Exposição", "Polêmica"],
+      comida: ["Afrodisíaco", "Licor", "Shot", "Ressacão", "Caipifruta", "Destilado", "Dose"],
+      pop: ["Barraco", "Exposed", "Babado", "Fofocagem", "Bisbilhotice", "Intriga", "Flagras", "Cancelado"],
+      picante: ["Tesão", "Fetiche", "Safadeza", "Ousadia", "Malícia", "Atrevimento", "Provocação", "Insinuação", "Pegação", "Sensualidade", "Tentação", "Lascívia"],
+    },
   };
   const CHALLENGES = {
     deboa: [
@@ -409,7 +483,7 @@
   }
   function toast(message){$('toast').textContent=message;$('toast').classList.add('show');clearTimeout(toastId);toastId=setTimeout(()=>$('toast').classList.remove('show'),2600);}
   function renderPlayers(focusIndex=-1){
-    $('playerCount').textContent=draftPlayers.length+' / 12';
+    $('playerCountCurrent').textContent=draftPlayers.length;
     $('startPlayers').textContent=draftPlayers.length+' jogadores';
     $('playerFields').innerHTML=draftPlayers.map((name,i)=>`<div class="player-field"><input class="player-name" type="text" data-player-index="${i}" maxlength="25" autocapitalize="words" autocomplete="off" placeholder="Jogador ${i+1}" aria-label="Nome do jogador ${i+1}" value="${escapeHtml(name)}"><button class="remove-player" type="button" data-remove-index="${i}" aria-label="Remover jogador ${i+1}" ${draftPlayers.length<=4?'disabled':''}>×</button></div>`).join('');
     $('addPlayerBtn').disabled=draftPlayers.length>=12;
@@ -450,7 +524,7 @@
       if(level==='misto'||level==='semfiltro')words.push(...(EXTRA_WORDS.misto[key]||[]));
       if(level==='semfiltro')words.push(...(EXTRA_WORDS.semfiltro[key]||[]));
       if(level==='deboa'&&key==='picante')words=words.filter(w=>!['Beijo roubado','Amizade colorida'].includes(w));
-      pool.push(...words.map(word=>({word,key})));
+      pool.push(...words.filter(word=>typeof word==='string' && /^[^\s]+$/.test(word)).map(word=>({word,key})));
     }
     return pool;
   }
