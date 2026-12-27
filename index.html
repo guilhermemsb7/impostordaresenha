@@ -318,7 +318,202 @@
       background:#0d0b14;
       pointer-events:none;
     }
-  </style>
+  
+    /* v3.7: debate em uma tela. Marca removida apenas nesta etapa,
+       som e indicador de rodada continuam disponíveis. */
+    body.debate-screen .app {
+      padding-top:12px;
+      padding-bottom:calc(10px + env(safe-area-inset-bottom));
+      min-height:100dvh;
+    }
+    body.debate-screen .topbar {
+      justify-content:flex-end;
+      min-height:32px;
+      margin-bottom:7px;
+    }
+    body.debate-screen .topbar .brand { display:none; }
+    body.debate-screen .top-actions { gap:8px; }
+    body.debate-screen .round-badge { font-size:10px;padding:7px 10px; }
+    body.debate-screen .icon-control { width:30px;height:30px;font-size:14px; }
+    body.debate-screen .game-steps {
+      margin-bottom:11px;
+      padding-top:8px;
+      gap:3px;
+    }
+    body.debate-screen .game-step { gap:3px;font-size:10px; }
+    body.debate-screen .game-step-number { width:22px;height:22px;font-size:11px; }
+    body.debate-screen .game-step.is-done .game-step-number::after { width:20px;height:20px; }
+    body.debate-screen #debate>.eyebrow { font-size:10px;margin:0 0 5px;line-height:1.2; }
+    body.debate-screen #debate .headline {
+      font-size:clamp(31px,8.3vw,47px);
+      line-height:1.04;
+      letter-spacing:-.052em;
+      margin-bottom:9px;
+    }
+    body.debate-screen #debate>.lead {
+      font-size:13px;
+      line-height:1.36;
+      margin:0 0 10px;
+      max-width:100%;
+    }
+    body.debate-screen #debate .special-card {
+      margin:9px 0 10px;
+      padding:10px 13px;
+      border-radius:16px;
+    }
+    body.debate-screen #debate .special-label {
+      font-size:9px;
+      margin-bottom:4px;
+    }
+    body.debate-screen #debate .special-card h3 {
+      font-size:17px;
+      line-height:1.18;
+      margin-bottom:4px;
+    }
+    body.debate-screen #debate .special-card p {
+      font-size:12px;
+      line-height:1.35;
+      max-width:100%;
+    }
+    body.debate-screen #debate .clock-card {
+      margin:9px 0 10px;
+      padding:13px 12px 12px;
+      border-radius:20px;
+    }
+    body.debate-screen #debate .clock-card .eyebrow {
+      margin:0 0 2px;
+      font-size:10px;
+      letter-spacing:.12em;
+    }
+    body.debate-screen #debate .clock {
+      font-size:clamp(55px,14.8vw,80px);
+      line-height:1.04;
+    }
+    body.debate-screen #debate #clockMessage {
+      margin:5px 0 0!important;
+      font-size:11px!important;
+      line-height:1.25;
+    }
+    body.debate-screen #debate>.card.center {
+      padding:10px 11px;
+      border-radius:16px;
+      margin:0 0 10px;
+    }
+    body.debate-screen #debate>.card.center>div:first-child {
+      margin-bottom:7px!important;
+      font-size:11px!important;
+    }
+    body.debate-screen #debate .clue-order {
+      display:grid;
+      grid-template-columns:repeat(4,minmax(0,1fr));
+      gap:5px;
+      align-items:center;
+    }
+    body.debate-screen #debate .pill {
+      min-width:0;
+      display:block;
+      font-size:10px;
+      line-height:1.3;
+      padding:6px 5px;
+      overflow:hidden;
+      text-overflow:ellipsis;
+      white-space:nowrap;
+    }
+    body.debate-screen #debate .action-grid { gap:8px; }
+    body.debate-screen #debate .action-grid .btn {
+      min-height:45px;
+      font-size:13px;
+      padding:0 7px;
+      border-radius:13px;
+    }
+    body.debate-screen #debate .tiny-footer {
+      margin:6px 0 0;
+      line-height:1.25;
+      font-size:10px;
+    }
+    @media(max-width:390px){
+      body.debate-screen .app { padding:10px 12px calc(8px + env(safe-area-inset-bottom)); }
+      body.debate-screen .game-steps { margin-bottom:9px; }
+      body.debate-screen #debate .headline { font-size:clamp(29px,8.2vw,34px); }
+      body.debate-screen #debate>.lead { font-size:12px; }
+      body.debate-screen #debate .action-grid .btn { font-size:11px;min-height:42px; }
+    }
+    @media(max-height:740px){
+      body.debate-screen .app { padding-top:8px;padding-bottom:6px; }
+      body.debate-screen .topbar { margin-bottom:4px; }
+      body.debate-screen .game-steps { padding-top:5px;margin-bottom:7px; }
+      body.debate-screen #debate>.eyebrow { margin-bottom:3px; }
+      body.debate-screen #debate .headline { font-size:clamp(28px,7.7vw,40px);margin-bottom:6px; }
+      body.debate-screen #debate>.lead { margin-bottom:7px;line-height:1.28; }
+      body.debate-screen #debate .special-card { padding:8px 11px;margin:6px 0 7px; }
+      body.debate-screen #debate .special-card h3 { font-size:15px; }
+      body.debate-screen #debate .special-card p { font-size:11px;line-height:1.25; }
+      body.debate-screen #debate .clock-card { padding:9px 10px;margin:6px 0 7px; }
+      body.debate-screen #debate .clock { font-size:clamp(47px,12vw,64px); }
+      body.debate-screen #debate>.card.center { padding:8px 9px;margin-bottom:7px; }
+      body.debate-screen #debate>.card.center>div:first-child { margin-bottom:4px!important; }
+      body.debate-screen #debate .pill { padding:4px 3px; }
+      body.debate-screen #debate .tiny-footer { margin-top:3px; }
+    }
+    @media(max-height:560px) and (orientation:landscape){
+      body.debate-screen .game-steps { grid-template-columns:repeat(4,minmax(0,1fr));padding-top:3px; }
+      body.debate-screen #debate .clock { font-size:44px; }
+      body.debate-screen #debate .clock-card { padding:7px 10px; }
+    }
+
+  
+    /* Estilo escalável: em celulares mais altos, aproveitar espaço extra sem rolar. */
+    body.debate-screen #debate .clock { letter-spacing:-.055em; }
+    @media(min-height:780px) and (max-width:700px){
+      body.debate-screen .app { padding-top:16px; }
+      body.debate-screen .topbar { margin-bottom:10px; }
+      body.debate-screen .game-steps { margin-bottom:18px;padding-top:11px; }
+      body.debate-screen .game-step { gap:5px;font-size:11px; }
+      body.debate-screen .game-step-number { width:26px;height:26px;font-size:12px; }
+      body.debate-screen .game-step.is-done .game-step-number::after { width:24px;height:24px; }
+      body.debate-screen #debate>.eyebrow { margin-bottom:8px; }
+      body.debate-screen #debate .headline { font-size:clamp(35px,8.8vw,44px);margin-bottom:11px; }
+      body.debate-screen #debate>.lead { font-size:14px;line-height:1.45;margin-bottom:16px; }
+      body.debate-screen #debate .special-card { margin:14px 0;padding:15px 16px; }
+      body.debate-screen #debate .special-label { margin-bottom:6px; }
+      body.debate-screen #debate .special-card h3 { font-size:19px; }
+      body.debate-screen #debate .special-card p { font-size:12px;line-height:1.5; }
+      body.debate-screen #debate .clock-card { margin:14px 0;padding:19px 15px 18px; }
+      body.debate-screen #debate .clock { font-size:clamp(64px,16vw,83px); }
+      body.debate-screen #debate #clockMessage { margin-top:8px!important;font-size:12px!important; }
+      body.debate-screen #debate>.card.center { padding:14px 13px;margin-bottom:13px; }
+      body.debate-screen #debate .pill { padding:7px 5px; }
+      body.debate-screen #debate .action-grid .btn { min-height:48px;font-size:12px; }
+      body.debate-screen #debate .tiny-footer { margin-top:9px; }
+    }
+    /* Os dois botões permanecem na mesma linha também em telas estreitas. */
+    @media(max-width:390px){
+      body.debate-screen #debate .action-grid {
+        grid-template-columns:minmax(0,1fr) minmax(0,1.18fr);
+      }
+      body.debate-screen #debate .action-grid .btn {
+        font-size:11px;
+        padding-inline:4px;
+      }
+    }
+    @media(max-width:345px){
+      body.debate-screen #debate .action-grid .btn {font-size:10px;}
+      body.debate-screen #debate .clock-card {border-radius:17px;}
+    }
+
+  
+    .game-step.is-done .game-step-number::after {color:#ffbac8;}
+    @media (min-height:780px) and (max-height:859px){
+      body.debate-screen .game-steps { margin-bottom:15px; }
+      body.debate-screen #debate .special-card { padding:12px 15px;margin:12px 0; }
+      body.debate-screen #debate .clock-card { padding:17px 15px 16px;margin:12px 0; }
+      body.debate-screen #debate>.card.center { padding:12px 13px;margin-bottom:11px; }
+    }
+
+  /* v3.8: a marca aparece somente na tela inicial. Mantém som e indicador de rodada nas demais telas. */
+  body.in-game .topbar { justify-content:flex-end; }
+  body.in-game .topbar .brand { display:none!important; }
+</style>
 </head>
 <body>
  <main class="app">
@@ -469,6 +664,8 @@
   function show(name){
     screens.forEach(x=>$(x).classList.toggle('active',x===name));
     document.body.classList.toggle('role-screen',name==='role');
+    document.body.classList.toggle('debate-screen',name==='debate');
+    document.body.classList.toggle('in-game',name!=='setup');
     $('roundBadge').textContent=name==='setup'?'MODO FESTA · 18+':`RODADA ${state.round} · ${state.players.length} JOGADORES`;
     const steps=$('gameSteps');
     steps.hidden=name==='setup';
@@ -579,7 +776,7 @@
     const first=(state.round-1)%state.players.length;
     let order=[...state.players.slice(first),...state.players.slice(0,first)];
     if(state.card==='reverse')order.reverse();
-    $('clueOrder').innerHTML=order.map((p,i)=>`<span class="pill">${i+1}. ${escapeHtml(p)}</span>`).join('');
+    $('clueOrder').innerHTML=order.map((p,i)=>`<span class="pill" title="${escapeHtml(p)}">${i+1}. ${escapeHtml(p)}</span>`).join('');
     $('quickInfo').classList.toggle('hidden',!state.settings.quick);
     $('quickInfo').textContent=state.settings.quick?'⚡ Rodada rápida: pistas curtas e votação direta.':'';
     state.remaining=roundSeconds();state.paused=false;state.lastTick=-1;$('pauseBtn').textContent='⏸ Pausar';
